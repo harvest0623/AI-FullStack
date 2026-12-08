@@ -1,0 +1,20 @@
+# ============================================================
+# 文件名称: logrotate_nginx
+# 文件用途: Day08 Nginx 日志按天切割配置
+# 放置路径: /etc/logrotate.d/nginx
+# 试运行: sudo logrotate -d /etc/logrotate.d/nginx
+# ============================================================
+/var/log/nginx/*.log {
+    daily                      # 每天切割
+    missingok                  # 日志缺失不报错
+    rotate 30                  # 保留 30 份
+    compress                   # 压缩旧日志为 .gz
+    delaycompress              # 延迟一次压缩(留最新一天可查)
+    notifempty                 # 空文件不切割
+    create 0640 root adm       # 新建日志归属
+    sharedscripts
+    postrotate
+        # 通知 Nginx 重新打开日志文件(USR1 = reopen)
+        [ -f /run/nginx.pid ] && kill -USR1 `cat /run/nginx.pid`
+    endscript
+}
